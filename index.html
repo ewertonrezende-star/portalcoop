@@ -474,6 +474,7 @@ const LOJAS = { AL: "Albarraque", AM: "Arneiro Marinheiro", CO: "Colares", MM: "
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let perfil = null;
+let usuarioEmail = "";
 let gSistema = null;
 
 function showScreen(id) {
@@ -489,12 +490,13 @@ function emailDe(u) {
 async function carregarPerfil() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) { showScreen("screenLogin"); return; }
+  usuarioEmail = String(user.email || "").toLowerCase();
   const { data, error } = await sb.from("portal_perfis").select("nome, perfil, loja").eq("user_id", user.id).maybeSingle();
   if (error || !data) { await sb.auth.signOut(); showScreen("screenLogin"); msg("Utilizador sem perfil atribuído. Contacte a Gestão.", "err"); return; }
   perfil = data;
   const nome = data.nome || user.email.split("@")[0];
   const nomeNormalizado = String(nome).toLowerCase().trim();
-  const podeGerarEncomenda = nomeNormalizado.startsWith("nuno") || nomeNormalizado.startsWith("ewerton");
+  const podeGerarEncomenda = nomeNormalizado.startsWith("nuno") || nomeNormalizado.startsWith("ewerton") || usuarioEmail === "antonio.caseiro@coopsintra.pt";
   const tileEncomenda = document.getElementById("tileGerarEncomenda");
   const tileEncomendaHover = document.getElementById("tileGerarEncomendaHover");
   if (tileEncomenda) tileEncomenda.style.display = podeGerarEncomenda ? "" : "none";
@@ -651,7 +653,7 @@ function voltarDoMapa() {
 function abrirEncomenda() {
   if (!perfil || perfil.perfil !== "gestao") return;
   const nome = String(perfil.nome || "").toLowerCase().trim();
-  if (!nome.startsWith("nuno") && !nome.startsWith("ewerton")) return;
+  if (!nome.startsWith("nuno") && !nome.startsWith("ewerton") && usuarioEmail !== "antonio.caseiro@coopsintra.pt") return;
   window.location.href = "https://ewertonrezende-star.github.io/gerar-encomenda/?origem=central";
 }
 
